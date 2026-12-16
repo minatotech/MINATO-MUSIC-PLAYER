@@ -1,0 +1,35 @@
+├── index.js
+
+├── package.json
+
+├── capacitor.config.json
+
+├── public/
+
+│ ├── index.html
+
+│ ├── manifest.json
+
+│ ├── sw.js
+
+│ ├── icons/
+
+│ │ ├── icon-192.png
+
+│ │ └── icon-512.png
+
+│ ├── css/
+
+│ │ └── style.css
+
+│ └── js/
+
+│ ├── app.js
+
+│ ├── player.js
+
+│ ├── library.js
+
+│ ├── database.js
+
+│ └── api.js
