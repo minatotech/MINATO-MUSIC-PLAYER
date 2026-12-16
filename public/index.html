@@ -5,79 +5,96 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080713">
+
 <title>MINATO MUSIC | LORD MINATO</title>
 
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
-* { box-sizing:border-box; }
+*{box-sizing:border-box}
 
-body {
+body{
     margin:0;
+    min-height:100vh;
     background:#080713;
     color:white;
     font-family:Inter,sans-serif;
-    min-height:100vh;
     overflow-x:hidden;
 }
 
-body:before {
+body:before{
     content:"";
     position:fixed;
     inset:0;
     pointer-events:none;
-    background:
-      radial-gradient(ellipse at 15% 15%,#713bff20,transparent 45%),
-      radial-gradient(ellipse at 85% 80%,#008cff18,transparent 45%);
     z-index:-1;
+    background:
+    radial-gradient(ellipse at 15% 15%,#713bff25,transparent 45%),
+    radial-gradient(ellipse at 85% 80%,#008cff20,transparent 45%);
 }
 
-.glass {
+.glass{
     background:#ffffff08;
-    border:1px solid #ffffff12;
+    border:1px solid #ffffff14;
     backdrop-filter:blur(20px);
 }
 
-.logo {
+.logo{
     background:linear-gradient(120deg,#a78bfa,#38bdf8);
     background-clip:text;
     -webkit-background-clip:text;
     color:transparent;
 }
 
-.searchbox {
+.searchbox{
     background:#ffffff09;
     border:1px solid #ffffff18;
     transition:.3s;
 }
 
-.searchbox:focus-within {
+.searchbox:focus-within{
     border-color:#9b7aff;
     box-shadow:0 0 25px #895bff25;
 }
 
-.primary {
+.primary{
     background:linear-gradient(120deg,#8055ff,#328bff);
     transition:.25s;
 }
 
-.primary:hover {
+.primary:hover{
     transform:translateY(-2px);
     box-shadow:0 8px 30px #8055ff45;
 }
 
-.cover {
+.primary:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+    transform:none;
+}
+
+.cover{
     aspect-ratio:1/1;
     object-fit:cover;
     background:#171327;
 }
 
-.visualizer span {
-    display:block;
+.visualizer{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    height:28px;
+}
+
+.visualizer span{
     width:4px;
+    height:5px;
     border-radius:5px;
     background:linear-gradient(#a78bfa,#38bdf8);
+}
+
+.visualizer.playing span{
     animation:wave .8s infinite alternate ease-in-out;
 }
 
@@ -86,25 +103,22 @@ body:before {
 .visualizer span:nth-child(4){animation-delay:.1s}
 .visualizer span:nth-child(5){animation-delay:.3s}
 
-@keyframes wave {
-    from {height:5px}
-    to {height:24px}
+@keyframes wave{
+    from{height:5px}
+    to{height:24px}
 }
 
-.hidden-item {display:none!important}
+.hidden-item{display:none!important}
 
-input[type=range] {
+input[type=range]{
     accent-color:#9b7aff;
     cursor:pointer;
 }
 
-button:disabled {
-    opacity:.4;
-    cursor:not-allowed;
-}
+button{cursor:pointer}
 
-@media(max-width:640px) {
-    .main-title {font-size:42px}
+@media(max-width:640px){
+    .main-title{font-size:42px}
 }
 </style>
 </head>
@@ -139,9 +153,11 @@ button:disabled {
     </section>
 
     <section class="max-w-2xl mx-auto">
+
         <form id="searchForm" class="flex gap-3">
             <div class="searchbox rounded-2xl flex-1 flex items-center px-5 gap-3">
                 <span class="text-xl">⌕</span>
+
                 <input
                     id="query"
                     type="search"
@@ -152,27 +168,39 @@ button:disabled {
                 >
             </div>
 
-            <button class="primary rounded-2xl px-7 font-bold text-sm" id="searchBtn">
+            <button
+                class="primary rounded-2xl px-7 font-bold text-sm"
+                id="searchBtn"
+            >
                 SEARCH
             </button>
         </form>
 
-        <div id="status" class="text-center text-sm text-gray-500 mt-7">
+        <div id="status" role="status" aria-live="polite"
+             class="text-center text-sm text-gray-500 mt-7">
             Search for a song to get started.
         </div>
+
     </section>
 
     <section id="result" class="hidden-item mt-12 max-w-2xl mx-auto">
+
         <div class="glass rounded-3xl p-5 sm:p-7">
+
             <div class="flex flex-col sm:flex-row gap-6 items-center">
 
                 <div class="w-full sm:w-48 shrink-0">
-                    <img id="thumbnail" class="cover rounded-2xl w-full shadow-2xl" alt="Album cover">
+                    <img
+                        id="thumbnail"
+                        class="cover rounded-2xl w-full shadow-2xl"
+                        alt="Song thumbnail"
+                    >
                 </div>
 
                 <div class="flex-1 min-w-0 w-full">
+
                     <div class="text-xs text-purple-300 tracking-widest mb-3">
-                        NOW DISCOVERED
+                        NOW PLAYING
                     </div>
 
                     <h2 id="songTitle" class="text-xl font-bold leading-snug">
@@ -180,50 +208,98 @@ button:disabled {
                     </h2>
 
                     <p class="text-gray-500 text-xs mt-3">
-                        Duration: <span id="duration">--:--</span>
+                        Duration:
+                        <span id="duration">--:--</span>
                     </p>
 
                     <div class="flex gap-2 items-center mt-5">
-                        <div class="visualizer flex items-center gap-1 h-7" id="visualizer">
-                            <span></span><span></span><span></span><span></span><span></span>
+                        <div class="visualizer" id="visualizer">
+                            <span></span><span></span><span></span>
+                            <span></span><span></span>
                         </div>
-                        <span class="text-xs text-gray-500">MINATO PLAYER</span>
+
+                        <span class="text-xs text-gray-500">
+                            MINATO PLAYER
+                        </span>
                     </div>
+
+                    <p id="creator" class="text-[10px] text-gray-600 mt-3">
+                        POWERED BY LORD MINATO
+                    </p>
+
                 </div>
             </div>
 
-            <audio id="audio" preload="none" class="hidden"></audio>
+            <audio id="audio" preload="metadata"></audio>
 
             <div class="mt-8">
+
                 <div class="flex justify-between text-xs text-gray-500 mb-3">
                     <span id="currentTime">0:00</span>
                     <span id="totalTime">0:00</span>
                 </div>
 
-                <input id="progress" type="range" min="0" max="100" value="0" class="w-full">
+                <input
+                    id="progress"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="0"
+                    class="w-full"
+                >
 
                 <div class="flex justify-center items-center gap-8 mt-6">
-                    <button id="restart" class="text-gray-400 text-xl" title="Restart">↺</button>
 
-                    <button id="playBtn" class="primary w-14 h-14 rounded-full text-xl">
-                        ▶
-                    </button>
+                    <button id="restart"
+                            class="text-gray-400 text-xl"
+                            title="Restart">↺</button>
 
-                    <button id="muteBtn" class="text-gray-400 text-xl" title="Mute">♫</button>
+                    <button
+                        id="playBtn"
+                        class="primary w-14 h-14 rounded-full text-xl"
+                        aria-label="Play or pause"
+                    >▶</button>
+
+                    <button
+                        id="muteBtn"
+                        class="text-gray-400 text-xl"
+                        title="Mute"
+                    >♫</button>
+
                 </div>
 
                 <div class="flex items-center gap-3 mt-6">
                     <span class="text-gray-500 text-xs">VOL</span>
-                    <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" class="w-full">
+
+                    <input
+                        id="volume"
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        value="0.8"
+                        class="w-full"
+                    >
                 </div>
+
             </div>
+
         </div>
+
     </section>
 
     <footer class="text-center mt-24">
-        <div class="text-xl font-black logo tracking-widest">MINATO MUSIC</div>
-        <p class="text-xs text-gray-600 mt-3">ENGINEERED BY LORD MINATO</p>
-        <p class="text-[10px] text-gray-700 mt-2">© 2026 MINATO MUSIC. ALL RIGHTS RESERVED.</p>
+        <div class="text-xl font-black logo tracking-widest">
+            MINATO MUSIC
+        </div>
+
+        <p class="text-xs text-gray-600 mt-3">
+            ENGINEERED BY LORD MINATO
+        </p>
+
+        <p class="text-[10px] text-gray-700 mt-2">
+            © 2026 MINATO MUSIC. ALL RIGHTS RESERVED.
+        </p>
     </footer>
 
 </main>
@@ -239,98 +315,123 @@ const audio = $("audio");
 
 let currentSong = null;
 
-function formatTime(seconds) {
-    if (!Number.isFinite(seconds)) return "0:00";
-    const m = Math.floor(seconds / 60);
-    const s = Math.floor(seconds % 60);
-    return `${m}:${String(s).padStart(2,"0")}`;
-}
-
-function setStatus(message) {
+function setStatus(message){
     status.textContent = message;
 }
 
-function showPlayer(song) {
-    currentSong = song;
+function formatTime(seconds){
+    if(!Number.isFinite(seconds)) return "0:00";
 
-    $("thumbnail").src = song.thumbnail;
-    $("songTitle").textContent = song.title;
-    $("duration").textContent = song.duration || "--:--";
+    const minutes = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
 
-    result.classList.remove("hidden-item");
-
-    audio.pause();
-    audio.src = song.audioUrl;
-    audio.load();
-
-    $("playBtn").textContent = "▶";
+    return `${minutes}:${String(secs).padStart(2,"0")}`;
 }
 
-form.addEventListener("submit", async e => {
-    e.preventDefault();
+function resetPlayer(){
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+
+    $("progress").value = 0;
+    $("currentTime").textContent = "0:00";
+    $("totalTime").textContent = "0:00";
+    $("playBtn").textContent = "▶";
+
+    $("visualizer").classList.remove("playing");
+}
+
+function showPlayer(song){
+    currentSong = song;
+
+    resetPlayer();
+
+    $("thumbnail").src = song.thumbnail;
+    $("thumbnail").alt = song.title;
+    $("songTitle").textContent = song.title;
+    $("duration").textContent = song.duration || "Unknown";
+    $("creator").textContent = "POWERED BY " + song.creator;
+
+    audio.src = song.audioUrl;
+
+    result.classList.remove("hidden-item");
+}
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
 
     const q = query.value.trim();
-    if (!q) return;
 
-    $("searchBtn").disabled = true;
-    $("searchBtn").textContent = "...";
+    if(!q) return;
+
+    const button = $("searchBtn");
+
+    button.disabled = true;
+    button.textContent = "SEARCHING...";
+
     result.classList.add("hidden-item");
+    setStatus("Connecting to MINATO API...");
 
-    setStatus("Searching your music...");
-
-    try {
+    try{
         const response = await fetch(
             `/api/search?q=${encodeURIComponent(q)}`
         );
 
         const data = await response.json();
 
-        if (!response.ok || !data.success) {
+        if(!response.ok || !data.success){
             throw new Error(data.message || "Song not found.");
         }
 
-        if (!data.title || !data.thumbnail || !data.audioUrl) {
+        if(!data.audioUrl || !data.thumbnail || !data.title){
             throw new Error("Invalid music response.");
-        }
-
-        const image = new URL(data.thumbnail);
-        const audioUrl = new URL(data.audioUrl);
-
-        if (image.protocol !== "https:" ||
-            audioUrl.protocol !== "https:") {
-            throw new Error("Invalid media URL.");
         }
 
         showPlayer(data);
 
-        setStatus("Song found successfully!");
+        setStatus("Song found! Press play to listen.");
 
-    } catch (error) {
-        setStatus(error.message);
-    } finally {
-        $("searchBtn").disabled = false;
-        $("searchBtn").textContent = "SEARCH";
+    }catch(error){
+        console.error(error);
+        setStatus(error.message || "Something went wrong.");
+
+    }finally{
+        button.disabled = false;
+        button.textContent = "SEARCH";
     }
 });
 
 $("playBtn").addEventListener("click", async () => {
-    if (!currentSong) return;
+    if(!currentSong) return;
 
-    if (audio.paused) {
-        try {
+    if(audio.paused){
+        try{
             await audio.play();
-            $("playBtn").textContent = "Ⅱ";
-        } catch {
-            setStatus("Unable to play this audio.");
+        }catch(error){
+            console.error(error);
+            setStatus("Audio playback failed. Try again.");
         }
-    } else {
+    }else{
         audio.pause();
-        $("playBtn").textContent = "▶";
     }
 });
 
+audio.addEventListener("play", () => {
+    $("playBtn").textContent = "Ⅱ";
+    $("visualizer").classList.add("playing");
+});
+
+audio.addEventListener("pause", () => {
+    $("playBtn").textContent = "▶";
+    $("visualizer").classList.remove("playing");
+});
+
+audio.addEventListener("loadedmetadata", () => {
+    $("totalTime").textContent = formatTime(audio.duration);
+});
+
 audio.addEventListener("timeupdate", () => {
-    if (!Number.isFinite(audio.duration)) return;
+    if(!Number.isFinite(audio.duration)) return;
 
     $("progress").value =
         (audio.currentTime / audio.duration) * 100;
@@ -340,7 +441,7 @@ audio.addEventListener("timeupdate", () => {
 });
 
 $("progress").addEventListener("input", () => {
-    if (Number.isFinite(audio.duration)) {
+    if(Number.isFinite(audio.duration)){
         audio.currentTime =
             (Number($("progress").value) / 100) * audio.duration;
     }
@@ -361,14 +462,11 @@ $("restart").addEventListener("click", () => {
 
 audio.addEventListener("ended", () => {
     $("playBtn").textContent = "▶";
+    $("visualizer").classList.remove("playing");
 });
 
-audio.addEventListener("play", () => {
-    $("playBtn").textContent = "Ⅱ";
-});
-
-audio.addEventListener("pause", () => {
-    $("playBtn").textContent = "▶";
+audio.addEventListener("error", () => {
+    setStatus("Unable to load audio. Please try another song.");
 });
 
 audio.volume = 0.8;
