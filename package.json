@@ -1,0 +1,13 @@
+
+{
+  "name": "minato-music",
+  "version": "1.0.0",
+  "description": "MINATO MUSIC - Music Player by LORD MINATO",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
