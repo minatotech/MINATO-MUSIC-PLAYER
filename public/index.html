@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080713">
+<title>MINATO MUSIC | LORD MINATO</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    background:#080713;
+    color:white;
+    font-family:Inter,sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+body:before {
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse at 15% 15%,#713bff20,transparent 45%),
+      radial-gradient(ellipse at 85% 80%,#008cff18,transparent 45%);
+    z-index:-1;
+}
+
+.glass {
+    background:#ffffff08;
+    border:1px solid #ffffff12;
+    backdrop-filter:blur(20px);
+}
+
+.logo {
+    background:linear-gradient(120deg,#a78bfa,#38bdf8);
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+.searchbox {
+    background:#ffffff09;
+    border:1px solid #ffffff18;
+    transition:.3s;
+}
+
+.searchbox:focus-within {
+    border-color:#9b7aff;
+    box-shadow:0 0 25px #895bff25;
+}
+
+.primary {
+    background:linear-gradient(120deg,#8055ff,#328bff);
+    transition:.25s;
+}
+
+.primary:hover {
+    transform:translateY(-2px);
+    box-shadow:0 8px 30px #8055ff45;
+}
+
+.cover {
+    aspect-ratio:1/1;
+    object-fit:cover;
+    background:#171327;
+}
+
+.visualizer span {
+    display:block;
+    width:4px;
+    border-radius:5px;
+    background:linear-gradient(#a78bfa,#38bdf8);
+    animation:wave .8s infinite alternate ease-in-out;
+}
+
+.visualizer span:nth-child(2){animation-delay:.2s}
+.visualizer span:nth-child(3){animation-delay:.4s}
+.visualizer span:nth-child(4){animation-delay:.1s}
+.visualizer span:nth-child(5){animation-delay:.3s}
+
+@keyframes wave {
+    from {height:5px}
+    to {height:24px}
+}
+
+.hidden-item {display:none!important}
+
+input[type=range] {
+    accent-color:#9b7aff;
+    cursor:pointer;
+}
+
+button:disabled {
+    opacity:.4;
+    cursor:not-allowed;
+}
+
+@media(max-width:640px) {
+    .main-title {font-size:42px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="max-w-6xl mx-auto px-5 py-6 flex justify-between items-center">
+    <div>
+        <div class="text-2xl font-black logo tracking-widest">MINATO</div>
+        <div class="text-[9px] tracking-[5px] text-gray-500">MUSIC PLAYER</div>
+    </div>
+
+    <div class="glass rounded-full px-4 py-2 text-xs text-gray-400">
+        <span class="text-green-400">●</span> SYSTEM ONLINE
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-5 pt-12 pb-44">
+
+    <section class="text-center mb-12">
+        <div class="text-xs text-purple-300 tracking-[5px] mb-5">
+            YOUR MUSIC. YOUR WORLD.
+        </div>
+
+        <h1 class="main-title text-6xl font-black tracking-tight">
+            Feel The <span class="logo">Music.</span>
+        </h1>
+
+        <p class="text-gray-500 mt-4 text-sm">
+            Discover your next favorite sound.
+        </p>
+    </section>
+
+    <section class="max-w-2xl mx-auto">
+        <form id="searchForm" class="flex gap-3">
+            <div class="searchbox rounded-2xl flex-1 flex items-center px-5 gap-3">
+                <span class="text-xl">⌕</span>
+                <input
+                    id="query"
+                    type="search"
+                    maxlength="200"
+                    placeholder="Search your favorite music..."
+                    class="bg-transparent outline-none w-full py-5 text-sm"
+                    required
+                >
+            </div>
+
+            <button class="primary rounded-2xl px-7 font-bold text-sm" id="searchBtn">
+                SEARCH
+            </button>
+        </form>
+
+        <div id="status" class="text-center text-sm text-gray-500 mt-7">
+            Search for a song to get started.
+        </div>
+    </section>
+
+    <section id="result" class="hidden-item mt-12 max-w-2xl mx-auto">
+        <div class="glass rounded-3xl p-5 sm:p-7">
+            <div class="flex flex-col sm:flex-row gap-6 items-center">
+
+                <div class="w-full sm:w-48 shrink-0">
+                    <img id="thumbnail" class="cover rounded-2xl w-full shadow-2xl" alt="Album cover">
+                </div>
+
+                <div class="flex-1 min-w-0 w-full">
+                    <div class="text-xs text-purple-300 tracking-widest mb-3">
+                        NOW DISCOVERED
+                    </div>
+
+                    <h2 id="songTitle" class="text-xl font-bold leading-snug">
+                        Song title
+                    </h2>
+
+                    <p class="text-gray-500 text-xs mt-3">
+                        Duration: <span id="duration">--:--</span>
+                    </p>
+
+                    <div class="flex gap-2 items-center mt-5">
+                        <div class="visualizer flex items-center gap-1 h-7" id="visualizer">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                        <span class="text-xs text-gray-500">MINATO PLAYER</span>
+                    </div>
+                </div>
+            </div>
+
+            <audio id="audio" preload="none" class="hidden"></audio>
+
+            <div class="mt-8">
+                <div class="flex justify-between text-xs text-gray-500 mb-3">
+                    <span id="currentTime">0:00</span>
+                    <span id="totalTime">0:00</span>
+                </div>
+
+                <input id="progress" type="range" min="0" max="100" value="0" class="w-full">
+
+                <div class="flex justify-center items-center gap-8 mt-6">
+                    <button id="restart" class="text-gray-400 text-xl" title="Restart">↺</button>
+
+                    <button id="playBtn" class="primary w-14 h-14 rounded-full text-xl">
+                        ▶
+                    </button>
+
+                    <button id="muteBtn" class="text-gray-400 text-xl" title="Mute">♫</button>
+                </div>
+
+                <div class="flex items-center gap-3 mt-6">
+                    <span class="text-gray-500 text-xs">VOL</span>
+                    <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" class="w-full">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center mt-24">
+        <div class="text-xl font-black logo tracking-widest">MINATO MUSIC</div>
+        <p class="text-xs text-gray-600 mt-3">ENGINEERED BY LORD MINATO</p>
+        <p class="text-[10px] text-gray-700 mt-2">© 2026 MINATO MUSIC. ALL RIGHTS RESERVED.</p>
+    </footer>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const form = $("searchForm");
+const query = $("query");
+const status = $("status");
+const result = $("result");
+const audio = $("audio");
+
+let currentSong = null;
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return "0:00";
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${String(s).padStart(2,"0")}`;
+}
+
+function setStatus(message) {
+    status.textContent = message;
+}
+
+function showPlayer(song) {
+    currentSong = song;
+
+    $("thumbnail").src = song.thumbnail;
+    $("songTitle").textContent = song.title;
+    $("duration").textContent = song.duration || "--:--";
+
+    result.classList.remove("hidden-item");
+
+    audio.pause();
+    audio.src = song.audioUrl;
+    audio.load();
+
+    $("playBtn").textContent = "▶";
+}
+
+form.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const q = query.value.trim();
+    if (!q) return;
+
+    $("searchBtn").disabled = true;
+    $("searchBtn").textContent = "...";
+    result.classList.add("hidden-item");
+
+    setStatus("Searching your music...");
+
+    try {
+        const response = await fetch(
+            `/api/search?q=${encodeURIComponent(q)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Song not found.");
+        }
+
+        if (!data.title || !data.thumbnail || !data.audioUrl) {
+            throw new Error("Invalid music response.");
+        }
+
+        const image = new URL(data.thumbnail);
+        const audioUrl = new URL(data.audioUrl);
+
+        if (image.protocol !== "https:" ||
+            audioUrl.protocol !== "https:") {
+            throw new Error("Invalid media URL.");
+        }
+
+        showPlayer(data);
+
+        setStatus("Song found successfully!");
+
+    } catch (error) {
+        setStatus(error.message);
+    } finally {
+        $("searchBtn").disabled = false;
+        $("searchBtn").textContent = "SEARCH";
+    }
+});
+
+$("playBtn").addEventListener("click", async () => {
+    if (!currentSong) return;
+
+    if (audio.paused) {
+        try {
+            await audio.play();
+            $("playBtn").textContent = "Ⅱ";
+        } catch {
+            setStatus("Unable to play this audio.");
+        }
+    } else {
+        audio.pause();
+        $("playBtn").textContent = "▶";
+    }
+});
+
+audio.addEventListener("timeupdate", () => {
+    if (!Number.isFinite(audio.duration)) return;
+
+    $("progress").value =
+        (audio.currentTime / audio.duration) * 100;
+
+    $("currentTime").textContent = formatTime(audio.currentTime);
+    $("totalTime").textContent = formatTime(audio.duration);
+});
+
+$("progress").addEventListener("input", () => {
+    if (Number.isFinite(audio.duration)) {
+        audio.currentTime =
+            (Number($("progress").value) / 100) * audio.duration;
+    }
+});
+
+$("volume").addEventListener("input", () => {
+    audio.volume = Number($("volume").value);
+});
+
+$("muteBtn").addEventListener("click", () => {
+    audio.muted = !audio.muted;
+    $("muteBtn").textContent = audio.muted ? "🔇" : "♫";
+});
+
+$("restart").addEventListener("click", () => {
+    audio.currentTime = 0;
+});
+
+audio.addEventListener("ended", () => {
+    $("playBtn").textContent = "▶";
+});
+
+audio.addEventListener("play", () => {
+    $("playBtn").textContent = "Ⅱ";
+});
+
+audio.addEventListener("pause", () => {
+    $("playBtn").textContent = "▶";
+});
+
+audio.volume = 0.8;
+</script>
+
+</body>
+</html>
