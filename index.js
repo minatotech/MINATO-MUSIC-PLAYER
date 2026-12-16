@@ -1,4 +1,3 @@
-
 "use strict";
 
 const express = require("express");
@@ -11,11 +10,23 @@ const API_URL = "https://minato-api.onrender.com/api/ytmp3";
 const API_KEY = process.env.MINATO_API_KEY || "minato";
 
 app.disable("x-powered-by");
+
+// Allow requests from localhost, web apps, and Capacitor APK WebView
+app.use((req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
+    if (req.method === "OPTIONS") {
+        return res.sendStatus(204);
+    }
+    next();
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/search", async (req, res) => {
     try {
-        const query = String(req.query.q || "").trim();
+        const query = String(req.query.q || req.query.query || "").trim();
 
         if (!query || query.length > 200) {
             return res.status(400).json({
@@ -70,6 +81,7 @@ app.get("/api/search", async (req, res) => {
             thumbnail: thumbnailURL.href,
             duration: data.duration || "Unknown",
             audioUrl: audioURL.href,
+            download: audioURL.href,
             sourceUrl: data.sourceUrl || "",
             creator: data.creator || "LORD MINATO"
         });
@@ -80,6 +92,50 @@ app.get("/api/search", async (req, res) => {
         res.status(500).json({
             success: false,
             message: "Music service unavailable. Please try again."
+        });
+    }
+});
+
+app.get("/api/download", async (req, res) => {
+    try {
+        const rawUrl = String(req.query.url || "").trim();
+        const rawTitle = String(req.query.title || "minato-music").trim();
+        const safeName = rawTitle.replace(/[\\/:*?"<>|]+/g, "").slice(0, 80) || "minato-music";
+
+        if (!rawUrl) {
+            return res.status(400).json({
+                success: false,
+                message: "Missing audio URL."
+            });
+        }
+
+        const targetUrl = new URL(rawUrl);
+        if (
+            targetUrl.protocol !== "https:" ||
+            targetUrl.hostname !== "minato-api.onrender.com" ||
+            !targetUrl.pathname.startsWith("/files/")
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid audio URL."
+            });
+        }
+
+        const upstream = await fetch(targetUrl.href);
+        if (!upstream.ok || !upstream.body) {
+            throw new Error(`Audio fetch failed (${upstream.status})`);
+        }
+
+        res.setHeader("Content-Type", upstream.headers.get("content-type") || "audio/mpeg");
+        res.setHeader("Content-Disposition", `attachment; filename="${safeName}.mp3"`);
+
+        const { Readable } = require("stream");
+        Readable.fromWeb(upstream.body).pipe(res);
+    } catch (error) {
+        console.error("DOWNLOAD ERROR:", error.message);
+        res.status(500).json({
+            success: false,
+            message: "Unable to download audio right now."
         });
     }
 });
